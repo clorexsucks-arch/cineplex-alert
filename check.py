@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-import requests
+import cloudscraper
 
 URL = "https://cineplexbd.com"
 PATTERN = re.compile(r"avengers\W*doomsday", re.IGNORECASE)
@@ -20,7 +20,8 @@ HEADERS = {
 
 
 def movie_found() -> bool:
-    resp = requests.get(URL, headers=HEADERS, timeout=30)
+    scraper = cloudscraper.create_scraper()
+resp = scraper.get(URL, timeout=30)
     resp.raise_for_status()
     return bool(PATTERN.search(resp.text))
 
@@ -30,7 +31,7 @@ def notify() -> None:
         "content": f"@everyone 🎬 **Avengers: Doomsday** is now listed on Cineplex BD! {URL}",
         "allowed_mentions": {"parse": ["everyone"]},
     }
-    r = requests.post(WEBHOOK, json=payload, timeout=30)
+    r = cloudscraper.create_scraper().post(WEBHOOK, json=payload, timeout=30)
     r.raise_for_status()
 
 
@@ -45,7 +46,7 @@ def main() -> int:
 
     try:
         found = movie_found()
-    except requests.RequestException as e:
+    except Exception as e:
         print(f"Request failed: {e}", file=sys.stderr)
         return 1
 
